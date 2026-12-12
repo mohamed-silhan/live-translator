@@ -1,1 +1,702 @@
 
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+
+<title>Live Translator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #07111f;
+    color: white;
+    min-height: 100vh;
+    padding: 18px;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 25px 10px;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: bold;
+    color: #21d4fd;
+}
+
+header p {
+    color: #9baec5;
+    margin-top: 10px;
+}
+
+.card {
+    background: #111e30;
+    border: 1px solid #263c56;
+    border-radius: 17px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+
+select {
+    width: 100%;
+    padding: 15px;
+    background: #07111f;
+    color: white;
+    border: 1px solid #38516e;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.small {
+    color: #91a4ba;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 10px;
+}
+
+.mic-area {
+    text-align: center;
+    padding: 20px 5px;
+}
+
+.mic-button {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg,#08b9ee,#1769df);
+    color: white;
+    font-size: 35px;
+    cursor: pointer;
+}
+
+.mic-button.active {
+    background: #e53935;
+    animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+    50% {
+        box-shadow: 0 0 30px #ff4444;
+    }
+}
+
+#status {
+    margin-top: 18px;
+    color: #21d4fd;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.action {
+    flex: 1;
+    padding: 14px 8px;
+    border: none;
+    border-radius: 10px;
+    background: #1769df;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.action.stop {
+    background: #a62d36;
+}
+
+.action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.output {
+    background: #07111f;
+    border-radius: 12px;
+    padding: 17px;
+    min-height: 110px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    color: #e5f1ff;
+    white-space: pre-wrap;
+}
+
+.translation {
+    border-left: 3px solid #18c6e9;
+}
+
+.warning {
+    color: #ffcc66;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 13px;
+}
+
+#serviceStatus {
+    color: #21d4fd;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    color: #71849a;
+    font-size: 12px;
+    padding: 25px 5px;
+}
+
+@media (max-width: 380px) {
+    body {
+        padding: 12px;
+    }
+
+    .logo {
+        font-size: 25px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">🌐 LIVE TRANSLATOR</div>
+    <p>Speak Naturally. Understand Everyone.</p>
+</header>
+
+<!-- LANGUAGE SELECTION -->
+
+<div class="card">
+
+    <h2>🌍 பேசும் மொழியைத் தேர்வு செய்யுங்கள்</h2>
+
+    <select id="sourceLanguage">
+        <option value="ta-IN">தமிழ் (Tamil)</option>
+        <option value="si-LK">சிங்களம் (Sinhala)</option>
+        <option value="en-US">ஆங்கிலம் (English)</option>
+    </select>
+
+    <p class="small">
+        தற்போதைக்கு பேசும் மொழியை நீங்களே தேர்வு செய்ய வேண்டும்.
+    </p>
+
+</div>
+
+<!-- MICROPHONE -->
+
+<div class="card">
+
+    <div class="mic-area">
+
+        <button class="mic-button" id="micButton">
+            🎤
+        </button>
+
+        <div id="status">
+            Start Listening அழுத்தவும்
+        </div>
+
+        <p class="small">
+            Microphone Permission வழங்கிய பிறகே
+            குரல் அடையாளம் காணப்படும்.
+        </p>
+
+    </div>
+
+    <div class="buttons">
+
+        <button class="action" id="startButton">
+            ▶ Start Listening
+        </button>
+
+        <button class="action stop" id="stopButton" disabled>
+            ■ Stop
+        </button>
+
+    </div>
+
+</div>
+
+<!-- SPEECH OUTPUT -->
+
+<div class="card">
+
+    <h2>🎙️ கேட்கப்படும் குரல்</h2>
+
+    <div class="output" id="speechOutput">
+        உங்கள் பேச்சு இங்கே தோன்றும்...
+    </div>
+
+    <p class="small">
+        பேசிக்கொண்டிருக்கும்போதே அடையாளம் காணப்படும் உரை இங்கே தோன்றும்.
+    </p>
+
+</div>
+
+<!-- TRANSLATION OUTPUT -->
+
+<div class="card">
+
+    <h2>🌐 தமிழ் மொழிபெயர்ப்பு</h2>
+
+    <div class="output translation" id="translationOutput">
+        AI Translation API இன்னும் இணைக்கப்படவில்லை.
+    </div>
+
+    <p class="warning">
+        உண்மையான நேரடி மொழிபெயர்ப்பிற்கு Backend
+        மற்றும் AI Translation API இணைக்கப்பட வேண்டும்.
+    </p>
+
+</div>
+
+<!-- SERVICE STATUS -->
+
+<div class="card">
+
+    <h2>⚙️ சேவை நிலை</h2>
+
+    <p id="serviceStatus">
+        ● Microphone: காத்திருக்கிறது
+    </p>
+
+    <p class="small" id="apiStatus">
+        ● AI Translation: Not Connected
+    </p>
+
+</div>
+
+<footer>
+    LIVE TRANSLATOR © 2026
+    <br><br>
+    Tamil • Sinhala • English
+</footer>
+
+</div>
+
+<script>
+
+"use strict";
+
+// =================================
+// ELEMENTS
+// =================================
+
+const micButton =
+    document.getElementById("micButton");
+
+const startButton =
+    document.getElementById("startButton");
+
+const stopButton =
+    document.getElementById("stopButton");
+
+const statusText =
+    document.getElementById("status");
+
+const speechOutput =
+    document.getElementById("speechOutput");
+
+const translationOutput =
+    document.getElementById("translationOutput");
+
+const languageSelect =
+    document.getElementById("sourceLanguage");
+
+const serviceStatus =
+    document.getElementById("serviceStatus");
+
+
+// =================================
+// SPEECH RECOGNITION
+// =================================
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+let recognition = null;
+let listening = false;
+let starting = false;
+let micStream = null;
+
+
+// =================================
+// BROWSER SUPPORT CHECK
+// =================================
+
+if (!SpeechRecognition) {
+
+    statusText.textContent =
+        "இந்த Browser Speech Recognition வசதியை ஆதரிக்கவில்லை.";
+
+    serviceStatus.textContent =
+        "● Speech Recognition: Not Supported";
+
+    startButton.disabled = true;
+    micButton.disabled = true;
+
+} else {
+
+    recognition = new SpeechRecognition();
+
+    recognition.continuous = true;
+
+    recognition.interimResults = true;
+
+    recognition.maxAlternatives = 1;
+
+
+    // =================================
+    // START EVENT
+    // =================================
+
+    recognition.onstart = function() {
+
+        listening = true;
+        starting = false;
+
+        micButton.classList.add("active");
+
+        startButton.disabled = true;
+        stopButton.disabled = false;
+
+        statusText.textContent =
+            "🎙️ உங்கள் குரல் கேட்கப்படுகிறது...";
+
+        serviceStatus.textContent =
+            "● Microphone: Active";
+
+    };
+
+
+    // =================================
+    // SPEECH RESULT
+    // =================================
+
+    recognition.onresult = function(event) {
+
+        let finalText = "";
+        let interimText = "";
+
+        for (
+            let i = 0;
+            i < event.results.length;
+            i++
+        ) {
+
+            const result = event.results[i];
+
+            if (result.isFinal) {
+
+                finalText +=
+                    result[0].transcript + " ";
+
+            } else {
+
+                interimText +=
+                    result[0].transcript;
+
+            }
+
+        }
+
+        const fullText =
+            (finalText + interimText).trim();
+
+        speechOutput.textContent =
+            fullText || "குரல் கேட்கப்படுகிறது...";
+
+    };
+
+
+    // =================================
+    // ERROR EVENT
+    // =================================
+
+    recognition.onerror = function(event) {
+
+        starting = false;
+
+        let message = "";
+
+        if (event.error === "not-allowed") {
+
+            message =
+                "Microphone அனுமதி மறுக்கப்பட்டுள்ளது. Browser Settings-ல் அனுமதி வழங்குங்கள்.";
+
+        } else if (event.error === "no-speech") {
+
+            message =
+                "குரல் கேட்கப்படவில்லை. மீண்டும் பேசுங்கள்.";
+
+        } else if (event.error === "audio-capture") {
+
+            message =
+                "Microphone கண்டறியப்படவில்லை.";
+
+        } else if (event.error === "network") {
+
+            message =
+                "Speech Recognition-க்கு இணைய இணைப்பு தேவைப்படலாம்.";
+
+        } else {
+
+            message =
+                "Speech Error: " + event.error;
+
+        }
+
+        statusText.textContent = message;
+
+        serviceStatus.textContent =
+            "● Microphone: Error";
+
+    };
+
+
+    // =================================
+    // STOP EVENT
+    // =================================
+
+    recognition.onend = function() {
+
+        listening = false;
+        starting = false;
+
+        micButton.classList.remove("active");
+
+        startButton.disabled = false;
+        stopButton.disabled = true;
+
+        if (micStream) {
+
+            micStream.getTracks().forEach(
+                track => track.stop()
+            );
+
+            micStream = null;
+
+        }
+
+        if (
+            statusText.textContent.includes(
+                "உங்கள் குரல் கேட்கப்படுகிறது"
+            )
+        ) {
+
+            statusText.textContent =
+                "Listening நிறுத்தப்பட்டது.";
+
+        }
+
+        serviceStatus.textContent =
+            "● Microphone: Inactive";
+
+    };
+
+
+    // =================================
+    // REQUEST MICROPHONE PERMISSION
+    // =================================
+
+    async function startListening() {
+
+        if (listening || starting) {
+            return;
+        }
+
+        if (!window.isSecureContext) {
+
+            statusText.textContent =
+                "HTTPS Website-ல் மட்டுமே Microphone பயன்படுத்த முடியும்.";
+
+            return;
+
+        }
+
+        if (
+            !navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia
+        ) {
+
+            statusText.textContent =
+                "இந்த Browser-ல் Microphone வசதி கிடைக்கவில்லை.";
+
+            return;
+
+        }
+
+        starting = true;
+
+        startButton.disabled = true;
+
+        statusText.textContent =
+            "Microphone Permission கேட்கப்படுகிறது...";
+
+        try {
+
+            // Phone microphone permission request
+
+            micStream =
+                await navigator.mediaDevices.getUserMedia({
+                    audio: true
+                });
+
+            statusText.textContent =
+                "Microphone அனுமதி கிடைத்தது. தொடங்குகிறது...";
+
+            serviceStatus.textContent =
+                "● Microphone: Permission Granted";
+
+
+            // Selected language
+
+            recognition.lang =
+                languageSelect.value;
+
+
+            // Start speech recognition
+
+            recognition.start();
+
+        } catch (error) {
+
+            starting = false;
+
+            if (micStream) {
+
+                micStream.getTracks().forEach(
+                    track => track.stop()
+                );
+
+                micStream = null;
+
+            }
+
+            startButton.disabled = false;
+
+            if (
+                error.name === "NotAllowedError" ||
+                error.name === "PermissionDeniedError"
+            ) {
+
+                statusText.textContent =
+                    "Microphone அனுமதி மறுக்கப்பட்டது. Phone Settings அல்லது Chrome Site Settings-ல் Microphone Allow செய்யுங்கள்.";
+
+            } else if (
+                error.name === "NotFoundError"
+            ) {
+
+                statusText.textContent =
+                    "Microphone கண்டறியப்படவில்லை.";
+
+            } else {
+
+                statusText.textContent =
+                    "Microphone Error: " + error.message;
+
+            }
+
+            serviceStatus.textContent =
+                "● Microphone: Permission Failed";
+
+        }
+
+    }
+
+
+    // =================================
+    // STOP LISTENING
+    // =================================
+
+    function stopListening() {
+
+        if (recognition && (listening || starting)) {
+
+            statusText.textContent =
+                "Listening நிறுத்தப்படுகிறது...";
+
+            recognition.stop();
+
+        }
+
+    }
+
+
+    // =================================
+    // BUTTON EVENTS
+    // =================================
+
+    startButton.addEventListener(
+        "click",
+        startListening
+    );
+
+    micButton.addEventListener(
+        "click",
+        startListening
+    );
+
+    stopButton.addEventListener(
+        "click",
+        stopListening
+    );
+
+
+    // =================================
+    // LANGUAGE CHANGE
+    // =================================
+
+    languageSelect.addEventListener(
+        "change",
+        function() {
+
+            if (listening || starting) {
+
+                stopListening();
+
+                statusText.textContent =
+                    "மொழி மாற்றப்பட்டது. மீண்டும் Start அழுத்துங்கள்.";
+
+            }
+
+        }
+    );
+
+}
+
+</script>
+
+</body>
+</html>
+
